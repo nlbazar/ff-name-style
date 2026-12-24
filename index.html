@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="en"><head>
 <!-- Google Analytics -->
@@ -206,7 +205,10 @@ button:focus-visible,.tab:focus-visible,.sym span:focus-visible{outline:2px soli
 <div hidden=""><input id="blankInp"><button id="blankGo"></button><div id="out4"></div></div>
 <div hidden=""><div id="out5"></div><button id="favClr"></button><button id="bldFav"></button><button id="favCopy"></button></div>
 </div>
-<div id="toast"></div><script id="app-js">
+<div id="toast"></div>
+
+
+<script id="app-js">
 const B=()=>(window.AURA_CFG&&window.AURA_CFG.name)||'AURA FFX';
 const ACC=()=>getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()||'#e11d2e';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -395,69 +397,6 @@ function one(kw){
 let SEEN=new Set(),SQ=[],FQ=[];
 const shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
 function nextStyle(){if(!SQ.length)SQ=shuf(STYLES);return SQ.pop()}
-function nextFrame(){if(!FQ.length)FQ=shuf(frames());return FQ.pop()}function refreshAll(){const p=$('.panel.on').id;if(p==='p1')autoStart();else if(p==='p2')generate(false);else if(p==='p5')renderFavs();else if(p==='p6')renderAZ()}
-function markName(name,state){
-  for(const ch of A(name)){
-    if(state==='good')setState(ch,'good');
-    else if(!/[A-Za-z0-9 ]/.test(ch)&&!GS.has(ch))setState(ch,'bad');
-  }
-}
-const PAL=[ACC()];let CI=0;
-function card(name,label){
-  const n=nlen(name),e=level(name);
-  const tag=e==='ok'?['ok','Common']:e==='test'?['w','Test it']:e==='emoji'?['w','Emoji test']:['x','Excluded'];
-  const d=document.createElement('div');d.className='nm';d.style.setProperty('--c',PAL[CI++%PAL.length]);
-  d.innerHTML=`<div class="t"></div><div class="m">${label?label+' · ':''}${n}/${maxLen()}</div><button class="c" title="Copy">${ic('copy')}Copy</button>`;
-  d.querySelector('.t').textContent=name;
-  d.querySelector('.c').onclick=ev=>{const b=ev.currentTarget;copy(name);b.classList.add('done');b.innerHTML=ic('check')+'Copied';clearTimeout(b.t);b.t=setTimeout(()=>{b.classList.remove('done');b.innerHTML=ic('copy')+'Copy'},1400)};
-  return d;
-}
-$$('.tab').forEach(t=>t.onclick=()=>{$$('.tab').forEach(x=>x.classList.remove('on'));t.classList.add('on');$$('.panel').forEach(p=>p.classList.remove('on'));$('#'+t.dataset.p).classList.add('on');if(t.dataset.p==='p5')renderFavs();if(t.dataset.p==='p3')renderTiles();if(t.dataset.p==='p6')renderAZ()});
-['exp','emo','maxlen','dbl'].forEach(id=>$('#'+id).addEventListener('change',refreshAll));
-let L1=[],S1=0;
-function more1(){const o=$('#out1');const fr=document.createDocumentFragment();L1.slice(S1,S1+20).forEach(r=>fr.appendChild(card(r[0],r[1])));S1+=20;o.appendChild(fr);$('#more1').style.display=S1<L1.length?'':'none';if(S1<L1.length&&$('#p1').classList.contains('on')&&document.body.offsetHeight<innerHeight+300)more1()}
-function styleIt(){
-  const v=$('#inp').value.trim(),o=$('#out1');o.innerHTML='';$('#c1').textContent=A($('#inp').value).length;L1=[];S1=0;
-  if(!v){o.innerHTML='<div class="empty">Type a name to begin</div>';$('#tot1').textContent=0;$('#more1').style.display='none';return}
-  const seen=new Set(),frs=frames(),vars=variants();
-  const buckets=[];
-  for(const s of STYLES){
-    const base=apply(v,s),bk=[];let tries=0;
-    while(bk.length<120&&tries++<400){
-      const [tl,tr]=pick(vars),f=pick(frs),r=f[0]+tl+base+tr+f[1];
-      if(seen.has(r)||!allowed(r))continue;
-      seen.add(r);bk.push([r,s.n]);
-    }
-    if(bk.length)buckets.push(bk);
-  }
-  for(let i=0;buckets.some(b=>i<b.length);i++)for(const b of shuf(buckets))if(i<b.length)L1.push(b[i]);
-  $('#tot1').textContent=L1.length;
-  if(!L1.length){o.innerHTML='<div class="empty">No matches. Shorten the name or enable experimental characters.</div>';$('#more1').style.display='none';return}
-  more1();
-}
-$('#goStyle').onclick=styleIt;$('#inp').oninput=styleIt;$('#more1').onclick=more1;
-let A_SEEN=new Set();
-function autoMore(){
-  const o=$('#out1'),fr=document.createDocumentFragment();let g=0,c=0;
-  while(g<20&&c++<800){const r=one('');if(!r||A_SEEN.has(r[0]))continue;A_SEEN.add(r[0]);fr.appendChild(card(r[0],r[1]));g++}
-  o.appendChild(fr);
-}
-function autoStart(){$('#out1').innerHTML='';A_SEEN=new Set();autoMore()}
-let made=0;const nf=n=>n.toLocaleString('en-US');
-const pool=()=>$('#cat').value==='all'?ALLW:W[$('#cat').value];
-function combos(){const p=pool().length;$('#combos').textContent=nf(p*STYLES.length*FRAMES.length*(1+TAGS_L.length)*(1+TAGS_R.length)*(1+SUF.length+p))}
-function one(kw){
-  kw=kw===undefined?$('#kw').value.trim():kw;const frs=frames();
-  for(let t=0;t<150;t++){
-    const s=nextStyle(),f=nextFrame(),tl=!kw&&rnd(10)<3?pick(TAGS_L):'',tr=!kw&&rnd(10)<3?pick(TAGS_R):'',w=pick(pool()),m=kw?0:rnd(4);if(kw&&['Leet','Random Mix','Small+Upper','Tiny+Small','Upper+Tiny'].some(x=>s.n.indexOf(x)===0))continue;
-    const core=kw?(m===0?kw:m===1?kw+w:m===2?w+kw:kw+pick(SUF)):(m===0?w:m===1?w+pick(pool()):m===2?w+pick(SUF):w+pick(pool()));
-    const r=f[0]+tl+apply(core,s)+tr+f[1];
-    if(allowed(r))return [r,s.n];
-  }return null;
-}
-let SEEN=new Set(),SQ=[],FQ=[];
-const shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
-function nextStyle(){if(!SQ.length)SQ=shuf(STYLES);return SQ.pop()}
 function nextFrame(){if(!FQ.length)FQ=shuf(frames());return FQ.pop()}
 function generate(append){
   const n=20,o=$('#out2');if(!append){o.innerHTML='';SEEN=new Set()}
@@ -571,112 +510,4 @@ $('#favCopy').onclick=()=>favs.length&&copy(favs.join('\n'));
   k.addEventListener('input',()=>{const a=A(k.value);if(a.length>12){k.value=a.slice(0,12).join('');k.dispatchEvent(new Event('input'))}});k.addEventListener('input',u);x.onclick=e=>{e.preventDefault();k.value='';k.dispatchEvent(new Event('input'));k.focus()};u()})();
 saveFavs();saveK();combos();generate(false);addEventListener('scroll',()=>{if($('#p1').classList.contains('on')&&innerHeight+scrollY>=document.body.offsetHeight-300)autoMore()});
 autoStart();
-</script>
-<!-- NL BAZAR: Google Analytics click tracking -->
-<script>
-(function () {
-  function sendAnalyticsEvent(eventName, params) {
-    if (typeof window.gtag === "function") {
-      window.gtag("event", eventName, params);
-    }
-  }
-
-  function cleanText(value) {
-    return String(value || "").replace(/\s+/g, " ").trim().slice(0, 80);
-  }
-
-  document.addEventListener("click", function (event) {
-    const target = event.target instanceof Element ? event.target : null;
-    if (!target) return;
-
-    const button = target.closest("button");
-    const tab = target.closest(".tab");
-    const symbol = target.closest(".sym span");
-    const blankOption = target.closest("[data-blank]");
-    const fold = target.closest(".sec.fold");
-    const tile = target.closest(".tile");
-
-    if (tab) {
-      sendAnalyticsEvent("ui_click", {
-        element_type: "tab",
-        element_id: cleanText(tab.dataset.p),
-        element_label: cleanText(tab.innerText)
-      });
-      return;
-    }
-
-    if (button) {
-      let action = "button_click";
-      if (button.matches(".nm .c")) action = "copy_generated_name";
-      else if (button.id === "goStyle") action = "generate_styles";
-      else if (button.id === "gen") action = "generate_names";
-      else if (button.id === "more" || button.id === "more1") action = "load_more";
-      else if (button.id === "spCopy" || button.id === "spBox") action = "copy_invisible_space";
-      else if (button.id === "bldCopy") action = "copy_builder_text";
-      else if (button.id === "bldFav") action = "save_favorite";
-      else if (button.id === "bldDl") action = "download_name_card";
-      else if (button.id === "favClr") action = "clear_favorites";
-      else if (button.id === "favCopy") action = "copy_favorites";
-      else if (button.id === "blankGo") action = "generate_blank_space";
-      else if (button.id === "labCopy") action = "copy_test_text";
-      else if (button.id === "labClr") action = "clear_test_text";
-      else if (button.id === "resetLab") action = "reset_character_test";
-      else if (button.id === "expLab") action = "export_character_test";
-      else if (button.id === "impLab") action = "import_character_test";
-
-      sendAnalyticsEvent("ui_click", {
-        element_type: "button",
-        element_id: cleanText(button.id || button.className),
-        element_label: cleanText(button.innerText || button.getAttribute("aria-label") || button.title),
-        action: action
-      });
-      return;
-    }
-
-    if (symbol) {
-      sendAnalyticsEvent("ui_click", {
-        element_type: "symbol",
-        action: "copy_symbol"
-      });
-      return;
-    }
-
-    if (blankOption) {
-      sendAnalyticsEvent("ui_click", {
-        element_type: "blank_space_option",
-        action: "copy_blank_space"
-      });
-      return;
-    }
-
-    if (fold) {
-      sendAnalyticsEvent("ui_click", {
-        element_type: "symbol_group",
-        element_label: cleanText(fold.childNodes[0] && fold.childNodes[0].textContent),
-        action: "toggle_symbol_group"
-      });
-      return;
-    }
-
-    if (tile) {
-      sendAnalyticsEvent("ui_click", {
-        element_type: "character_test_tile",
-        action: "toggle_character_test_status"
-      });
-    }
-  }, true);
-
-  document.addEventListener("change", function (event) {
-    const el = event.target;
-    if (!(el instanceof Element)) return;
-    if (el.matches("select, input[type='checkbox'], input[type='radio']")) {
-      sendAnalyticsEvent("ui_option_change", {
-        element_id: cleanText(el.id || el.name || el.type),
-        element_type: cleanText(el.type || el.tagName.toLowerCase())
-      });
-    }
-  }, true);
-})();
-</script>
-
-</body></html>
+</script></body></html>
