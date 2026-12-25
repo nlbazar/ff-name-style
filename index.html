@@ -132,6 +132,37 @@ button:focus-visible,.tab:focus-visible,.sym span:focus-visible{outline:2px soli
 @keyframes tbar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 @media (max-width:520px){.grid{grid-template-columns:1fr}header{padding:15px 16px;gap:14px;border-radius:22px}header h1{font-size:23px}.logo{width:54px;height:54px;border-radius:18px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+
+/* Mobile tab layout: match the requested 3 + 2 button arrangement */
+@media (max-width: 600px) {
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+    overflow: visible;
+    padding: 10px 2px 12px;
+  }
+  .tabs .tab {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    justify-content: center;
+    white-space: nowrap;
+    padding: 12px 6px;
+    gap: 7px;
+    font-size: clamp(12px, 3.7vw, 15px);
+  }
+  .tabs .tab:nth-of-type(1),
+  .tabs .tab:nth-of-type(2),
+  .tabs .tab:nth-of-type(3) {
+    grid-column: span 2;
+  }
+  .tabs .tab:nth-of-type(4),
+  .tabs .tab:nth-of-type(5) {
+    grid-column: span 3;
+  }
+}
+
 </style>
 
 <script>window.AURA_CFG={"name":"NL BAZAR","img":"https://files.catbox.moe/g8jjl9.png","color":"#84cc16"};</script></head>
@@ -510,4 +541,112 @@ $('#favCopy').onclick=()=>favs.length&&copy(favs.join('\n'));
   k.addEventListener('input',()=>{const a=A(k.value);if(a.length>12){k.value=a.slice(0,12).join('');k.dispatchEvent(new Event('input'))}});k.addEventListener('input',u);x.onclick=e=>{e.preventDefault();k.value='';k.dispatchEvent(new Event('input'));k.focus()};u()})();
 saveFavs();saveK();combos();generate(false);addEventListener('scroll',()=>{if($('#p1').classList.contains('on')&&innerHeight+scrollY>=document.body.offsetHeight-300)autoMore()});
 autoStart();
-</script></body></html>
+</script>
+<!-- NL BAZAR: Google Analytics click tracking -->
+<script>
+(function () {
+  function sendAnalyticsEvent(eventName, params) {
+    if (typeof window.gtag === "function") {
+      window.gtag("event", eventName, params);
+    }
+  }
+
+  function cleanText(value) {
+    return String(value || "").replace(/\s+/g, " ").trim().slice(0, 80);
+  }
+
+  document.addEventListener("click", function (event) {
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target) return;
+
+    const button = target.closest("button");
+    const tab = target.closest(".tab");
+    const symbol = target.closest(".sym span");
+    const blankOption = target.closest("[data-blank]");
+    const fold = target.closest(".sec.fold");
+    const tile = target.closest(".tile");
+
+    if (tab) {
+      sendAnalyticsEvent("ui_click", {
+        element_type: "tab",
+        element_id: cleanText(tab.dataset.p),
+        element_label: cleanText(tab.innerText)
+      });
+      return;
+    }
+
+    if (button) {
+      let action = "button_click";
+      if (button.matches(".nm .c")) action = "copy_generated_name";
+      else if (button.id === "goStyle") action = "generate_styles";
+      else if (button.id === "gen") action = "generate_names";
+      else if (button.id === "more" || button.id === "more1") action = "load_more";
+      else if (button.id === "spCopy" || button.id === "spBox") action = "copy_invisible_space";
+      else if (button.id === "bldCopy") action = "copy_builder_text";
+      else if (button.id === "bldFav") action = "save_favorite";
+      else if (button.id === "bldDl") action = "download_name_card";
+      else if (button.id === "favClr") action = "clear_favorites";
+      else if (button.id === "favCopy") action = "copy_favorites";
+      else if (button.id === "blankGo") action = "generate_blank_space";
+      else if (button.id === "labCopy") action = "copy_test_text";
+      else if (button.id === "labClr") action = "clear_test_text";
+      else if (button.id === "resetLab") action = "reset_character_test";
+      else if (button.id === "expLab") action = "export_character_test";
+      else if (button.id === "impLab") action = "import_character_test";
+
+      sendAnalyticsEvent("ui_click", {
+        element_type: "button",
+        element_id: cleanText(button.id || button.className),
+        element_label: cleanText(button.innerText || button.getAttribute("aria-label") || button.title),
+        action: action
+      });
+      return;
+    }
+
+    if (symbol) {
+      sendAnalyticsEvent("ui_click", {
+        element_type: "symbol",
+        action: "copy_symbol"
+      });
+      return;
+    }
+
+    if (blankOption) {
+      sendAnalyticsEvent("ui_click", {
+        element_type: "blank_space_option",
+        action: "copy_blank_space"
+      });
+      return;
+    }
+
+    if (fold) {
+      sendAnalyticsEvent("ui_click", {
+        element_type: "symbol_group",
+        element_label: cleanText(fold.childNodes[0] && fold.childNodes[0].textContent),
+        action: "toggle_symbol_group"
+      });
+      return;
+    }
+
+    if (tile) {
+      sendAnalyticsEvent("ui_click", {
+        element_type: "character_test_tile",
+        action: "toggle_character_test_status"
+      });
+    }
+  }, true);
+
+  document.addEventListener("change", function (event) {
+    const el = event.target;
+    if (!(el instanceof Element)) return;
+    if (el.matches("select, input[type='checkbox'], input[type='radio']")) {
+      sendAnalyticsEvent("ui_option_change", {
+        element_id: cleanText(el.id || el.name || el.type),
+        element_type: cleanText(el.type || el.tagName.toLowerCase())
+      });
+    }
+  }, true);
+})();
+</script>
+
+</body></html>
